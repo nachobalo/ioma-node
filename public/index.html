@@ -1,5 +1,104 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Consulta de afiliados IOMA</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
-<body><header><div class="wrap"><span class="eyebrow">PROCESAMIENTO LOCAL</span><h1>Consulta de afiliados IOMA</h1><p>Verificación de padrón mediante consultas automatizadas.</p></div></header><main class="wrap">
-<section class="panel"><h2>1. Archivo de origen</h2><p>Selecciona un XLSX con las columnas DOCUMENTO, SEXO y EDAD.</p><form id="upload"><input id="file" type="file" accept=".xlsx" required><button id="load" type="submit">Cargar archivo</button></form><p id="fileInfo" class="muted">Ningún archivo cargado.</p><p id="config" class="notice" hidden>Completa las credenciales en el archivo .env y reinicia la aplicación.</p></section>
-<section class="panel"><h2>2. Procesamiento</h2><fieldset><legend>Modo de ejecución</legend><label><input type="radio" name="mode" value="visible" checked> Navegador visible</label><label><input type="radio" name="mode" value="headless"> Navegador invisible</label></fieldset><div class="actions"><button id="start" disabled>Iniciar procesamiento</button><button id="stop" class="secondary" disabled>Detener</button><button id="retry" class="secondary" disabled>Reprocesar errores</button></div><div id="message" role="status" class="status">Esperando archivo.</div><div class="progressline"><span>Progreso</span><strong id="percent">0%</strong></div><progress id="progress" value="0" max="1"></progress><div class="metrics"><div><span>Total</span><strong id="total">0</strong></div><div><span>Consultados</span><strong id="processed">0</strong></div><div><span>Encontrados</span><strong id="found">0</strong></div><div><span>No encontrados</span><strong id="notFound">0</strong></div><div><span>Errores</span><strong id="error">0</strong></div><div><span>Pendientes</span><strong id="pending">0</strong></div></div></section>
-<section class="panel"><h2>3. Resultados</h2><p>El Excel incluye únicamente los afiliados encontrados, cualquiera sea su estado afiliatorio. Puedes descargar los resultados parciales.</p><div class="actions"><button id="download" disabled>Descargar Excel</button><button id="clear" class="secondary danger" disabled>Borrar trabajo local</button></div><div id="errors" hidden><h3>Consultas con error</h3><div class="tablewrap"><table><thead><tr><th>Fila</th><th>Documento</th><th>Intentos</th><th>Detalle</th></tr></thead><tbody id="errorRows"></tbody></table></div></div></section><p class="muted foot">Los resultados se guardan en esta computadora. Los pacientes que no figuran en el padrón no aparecen en el Excel.</p><p id="alert" role="alert" class="notice" hidden></p></main></body></html>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Consulta de afiliados IOMA</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <span class="eyebrow">PROCESAMIENTO LOCAL</span>
+        <h1>Consulta de afiliados IOMA</h1>
+        <p>Verificación de padrón mediante consultas automatizadas.</p>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="panel">
+        <h2>1. Archivo de origen</h2>
+        <p>Selecciona un XLSX con las columnas DOCUMENTO, SEXO y EDAD.</p>
+        <form id="upload">
+          <input id="file" type="file" accept=".xlsx" required /><button
+            id="load"
+            type="submit"
+          >
+            Cargar archivo
+          </button>
+        </form>
+        <p id="fileInfo" class="muted">Ningún archivo cargado.</p>
+        <p id="config" class="notice" hidden>
+          Completa las credenciales en el archivo .env y reinicia la aplicación.
+        </p>
+      </section>
+      <section class="panel">
+        <h2>2. Procesamiento</h2>
+        <fieldset>
+          <legend>Modo de ejecución</legend>
+          <label
+            ><input type="radio" name="mode" value="visible" checked />
+            Navegador visible</label
+          ><label
+            ><input type="radio" name="mode" value="headless" /> Navegador
+            invisible</label
+          >
+        </fieldset>
+        <div class="actions">
+          <button id="start" disabled>Iniciar procesamiento</button
+          ><button id="stop" class="secondary" disabled>Detener</button
+          ><button id="retry" class="secondary" disabled>
+            Reprocesar errores
+          </button>
+        </div>
+        <div id="message" role="status" class="status">Esperando archivo.</div>
+        <div class="progressline">
+          <span>Progreso</span><strong id="percent">0%</strong>
+        </div>
+        <progress id="progress" value="0" max="1"></progress>
+        <div class="metrics">
+          <div><span>Total</span><strong id="total">0</strong></div>
+          <div><span>Consultados</span><strong id="processed">0</strong></div>
+          <div><span>Encontrados</span><strong id="found">0</strong></div>
+          <div><span>No encontrados</span><strong id="notFound">0</strong></div>
+          <div><span>Errores</span><strong id="error">0</strong></div>
+          <div><span>Pendientes</span><strong id="pending">0</strong></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>3. Resultados</h2>
+        <p>
+          El Excel incluye únicamente los afiliados encontrados, cualquiera sea
+          su estado afiliatorio. Puedes descargar los resultados parciales.
+        </p>
+        <div class="actions">
+          <button id="download" disabled>Descargar Excel</button
+          ><button id="clear" class="secondary danger" disabled>
+            Borrar trabajo local
+          </button>
+        </div>
+        <div id="errors" hidden>
+          <h3>Consultas con error</h3>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fila</th>
+                  <th>Documento</th>
+                  <th>Intentos</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="errorRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <p class="muted foot">
+        Los resultados se guardan en esta computadora. Los pacientes que no
+        figuran en el padrón no aparecen en el Excel.
+      </p>
+      <p id="alert" role="alert" class="notice" hidden></p>
+    </main>
+  </body>
+</html>

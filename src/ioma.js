@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { URL, resultFromFields } from './core.js';
+import { URL, resultFromFields, queryWithOppositeSex } from './core.js';
 export const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const timeout=Math.max(5000,Number(process.env.IOMA_TIMEOUT_MS)||30000);
 export async function openBrowser(headless) {
@@ -12,6 +12,14 @@ export async function openBrowser(headless) {
   } catch(e) { await browser.close().catch(()=>{}); throw e; }
 }
 export async function queryPatient(page,patient) {
+  return queryWithOppositeSex(patient, async candidate => {
+    if (candidate.sex !== patient.sex) {
+      await sleep(Math.max(1000,Number(process.env.IOMA_DELAY_MS)||1200));
+    }
+    return queryPatientOnce(page,candidate);
+  });
+}
+async function queryPatientOnce(page,patient) {
   const response=await page.goto(URL,{waitUntil:'domcontentloaded',timeout});
   if(response && response.status()>=400) throw new Error(`IOMA respondió HTTP ${response.status()}.`);
   const login=page.locator('input#userName');

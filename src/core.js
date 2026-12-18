@@ -45,4 +45,11 @@ export function resultFromFields(fields,patient) {
   if (!name || !state || !map.has('NUMERO DE AFILIADO') || !map.has('FECHA CESE')) throw new Error('La respuesta no contiene todos los campos esperados.');
   return [name,documentNumber(document),patient.age,affiliate,end,state];
 }
+// Solo repetir ante una ausencia explícita; los errores se propagan al flujo de reintentos.
+export async function queryWithOppositeSex(patient, query) {
+  const result = await query(patient);
+  if (result !== null) return result;
+  const oppositeSex = patient.sex === 'M' ? 'F' : 'M';
+  return query({...patient, sex: oppositeSex});
+}
 export function reportRows(job) { return job.patients.filter(p=>p.status==='found').map(p=>p.result); }
