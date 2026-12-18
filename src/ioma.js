@@ -11,13 +11,13 @@ export async function openBrowser(headless) {
     return {browser,page};
   } catch(e) { await browser.close().catch(()=>{}); throw e; }
 }
-export async function queryPatient(page,patient) {
+export async function queryPatient(page,patient,doubleSearch=true) {
   return queryWithOppositeSex(patient, async candidate => {
     if (candidate.sex !== patient.sex) {
       await sleep(Math.max(1000,Number(process.env.IOMA_DELAY_MS)||1200));
     }
     return queryPatientOnce(page,candidate);
-  });
+  },doubleSearch);
 }
 async function queryPatientOnce(page,patient) {
   const response=await page.goto(URL,{waitUntil:'domcontentloaded',timeout});

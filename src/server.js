@@ -21,7 +21,7 @@ function save() {
 function status() {
   const config=Boolean(process.env.IOMA_USERNAME?.trim() && process.env.IOMA_PASSWORD?.trim());
   if(!job) return {configured:config,running:false,job:null};
-  return {configured:config,running,stopRequested,current,job:{name:job.name,sheet:job.sheet,invalid:job.invalid,duplicates:job.duplicates,blank:job.blank,phase:job.phase,message:job.message,headless:job.headless,counts:counts(job),errors:job.patients.filter(p=>p.status==='error').map(p=>({row:p.row,document:p.document,error:p.error,attempts:p.attempts}))}};
+  return {configured:config,running,stopRequested,current,job:{name:job.name,sheet:job.sheet,invalid:job.invalid,duplicates:job.duplicates,blank:job.blank,phase:job.phase,message:job.message,headless:job.headless,doubleSearch:job.doubleSearch!==false,counts:counts(job),errors:job.patients.filter(p=>p.status==='error').map(p=>({row:p.row,document:p.document,error:p.error,attempts:p.attempts}))}};
 }
 const cleanError=e=>{
   const msg=String(e?.message||e).split('\n')[0];
@@ -32,8 +32,8 @@ const cleanError=e=>{
   if(/^(El documento devuelto|La respuesta no contiene|La consulta devolvió|IOMA respondió HTTP|No se pudo iniciar sesión)/.test(msg)) return msg;
   return 'No se pudo completar la consulta. Revisa el navegador y la conexión.';
 };
-async function run(headless) {
-  running=true; stopRequested=false; job.phase='running'; job.headless=headless; job.message='Abriendo navegador...';
+async function run(headless,doubleSearch) {
+  running=true; stopRequested=false; job.phase='running'; job.headless=headless; job.doubleSearch=doubleSearch; job.message='Abriendo navegador...';
   let page; let failure=null;
   try {
     save();
@@ -48,7 +48,7 @@ async function run(headless) {
         current={row:patient.row,document:patient.document,attempt}; job.message=`Consultando fila ${patient.row} (intento ${attempt}/3).`;
         patient.attempts=attempt;
         try {
-          const result=await queryPatient(page,patient);
+          const result=await queryPatient(page,patient,doubleSearch);
           patient.status=result?'found':'not_found'; patient.result=result; patient.error=null;
           lastError=null; break;
         } catch(e) {
@@ -101,7 +101,7 @@ app.post('/api/upload',upload.single('file'),async(req,res)=>{
     const parsed=await readExcel(req.file.buffer);
     if(!parsed.patients.length) return res.status(400).json({error:'No hay pacientes válidos en el archivo.'});
     const previous=job;
-    job={...parsed,name:path.basename(req.file.originalname),phase:'ready',message:'Archivo cargado. Listo para comenzar.',headless:false};
+    job={...parsed,name:path.basename(req.file.originalname),phase:'ready',message:'Archivo cargado. Listo para comenzar.',headless:false,doubleSearch:true};
     try {save();} catch(e) {job=previous;throw e;}
     res.json(status());
   } catch(e) {res.status(400).json({error:/^(No se encontró|El archivo supera|La primera fila)/.test(e.message)?e.message:'No se pudo leer o guardar el archivo XLSX.'});}
@@ -111,7 +111,8 @@ app.post('/api/start',(req,res)=>{
   if(running||uploading) return res.status(409).json({error:'Ya hay una operación en curso.'});
   if(!job||!counts(job).pending) return res.status(400).json({error:'No hay pacientes pendientes.'});
   if(!status().configured) return res.status(400).json({error:'Completa IOMA_USERNAME e IOMA_PASSWORD en .env y reinicia el servidor.'});
-  void run(req.body?.headless===true); res.json(status());
+  const doubleSearch=typeof req.body?.doubleSearch==='boolean'?req.body.doubleSearch:job.doubleSearch!==false;
+  void run(req.body?.headless===true,doubleSearch); res.json(status());
 });
 app.post('/api/stop',(req,res)=>{if(running){stopRequested=true;job.message='Deteniendo después del intento actual...';}res.json(status());});
 app.post('/api/retry',(req,res)=>{

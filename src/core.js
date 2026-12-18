@@ -46,9 +46,9 @@ export function resultFromFields(fields,patient) {
   return [name,documentNumber(document),patient.age,affiliate,end,state];
 }
 // Solo repetir ante una ausencia explícita; los errores se propagan al flujo de reintentos.
-export async function queryWithOppositeSex(patient, query) {
+export async function queryWithOppositeSex(patient, query, enabled = true) {
   const result = await query(patient);
-  if (result !== null) return result;
+  if (!enabled || result !== null) return result;
   const oppositeSex = patient.sex === 'M' ? 'F' : 'M';
   return query({...patient, sex: oppositeSex});
 }

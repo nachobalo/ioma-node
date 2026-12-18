@@ -36,3 +36,22 @@ test('un error en la búsqueda alternativa no se clasifica como ausencia definit
   await assert.rejects(queryWithOppositeSex({document:'123',sex:'F'},async p=>{calls.push(p.sex);if(p.sex==='F')return null;throw new Error('Tiempo agotado');}),/Tiempo agotado/);
   assert.deepEqual(calls,['F','M']);
 });
+test('con búsqueda doble desactivada, la ausencia original termina la consulta',async ()=>{
+  for(const sex of ['M','F']){
+    const calls=[];
+    assert.equal(await queryWithOppositeSex({document:'123',sex},async p=>{calls.push(p.sex);return null;},false),null);
+    assert.deepEqual(calls,[sex]);
+  }
+});
+test('con búsqueda doble desactivada, conserva los resultados positivos y los errores',async ()=>{
+  const patient={document:'123',sex:'M'};
+  const result=['PACIENTE PRUEBA'];
+  assert.equal(await queryWithOppositeSex(patient,async ()=>result,false),result);
+  await assert.rejects(queryWithOppositeSex(patient,async ()=>{throw new Error('Tiempo agotado');},false),/Tiempo agotado/);
+});
+test('con búsqueda doble activada explícitamente, prueba el sexo opuesto',async ()=>{
+  const calls=[];
+  const result=['PACIENTE PRUEBA'];
+  assert.equal(await queryWithOppositeSex({document:'123',sex:'F'},async p=>{calls.push(p.sex);return p.sex==='F'?null:result;},true),result);
+  assert.deepEqual(calls,['F','M']);
+});
