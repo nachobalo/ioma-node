@@ -16,7 +16,9 @@ export async function queryPatient(page,patient,doubleSearch=true) {
     if (candidate.sex !== patient.sex) {
       await sleep(Math.max(1000,Number(process.env.IOMA_DELAY_MS)||1200));
     }
-    return queryPatientOnce(page,candidate);
+    const result=await queryPatientOnce(page,candidate);
+    if(result!==null) patient.resultSex=candidate.sex;
+    return result;
   },doubleSearch);
 }
 async function queryPatientOnce(page,patient) {
